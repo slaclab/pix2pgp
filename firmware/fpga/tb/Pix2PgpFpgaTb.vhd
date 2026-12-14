@@ -57,8 +57,19 @@ architecture test of Pix2PgpFpgaTb is
    signal locRxLinkReady : sl := '0';
 
    signal gboxMaster     : AxiStreamMasterType := AXI_STREAM_MASTER_INIT_C;
+   signal pgpRxRst       : sl := RST_POLARITY_G;
 
 begin
+
+   U_pgpRxRst : entity surf.RstSync
+      generic map (
+         TPD_G          => TPD_G,
+         IN_POLARITY_G  => RST_POLARITY_G,
+         OUT_POLARITY_G => RST_POLARITY_G)
+      port map (
+         clk      => pgpRxClk,
+         asyncRst => rst,
+         syncRst  => pgpRxRst);
 
     U_SerializerReverseGearbox : entity surf.Gearbox
       generic map (
@@ -92,7 +103,7 @@ begin
      port map(
         -- User Transmit interface
         pgpRxClk     => pgpRxClk,
-        pgpRxRst     => rst,
+        pgpRxRst     => pgpRxRst,
         pgpRxOut     => pgpRxOut,
         pgpRxMasters => pgpRxMasters,
         pgpRxCtrl    => pgpRxCtrl,
@@ -125,7 +136,7 @@ begin
       port map(
          -- Clock and reset
          axisClk     => pgpRxClk,
-         axisRst     => rst,
+         axisRst     => pgpRxRst,
          -- Slave Port
          sAxisMaster => pgpRxMasters(0),
          sSideBand   => (others => '0'),
